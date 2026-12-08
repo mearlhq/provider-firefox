@@ -8,7 +8,7 @@
 
 ## 开始使用
 
-Firefox 需要先开放本机 BiDi 端口。当前实例没有启用时，先退出，再用 `--remote-debugging-port` 启动。参见 [Firefox Remote Agent 文档](https://firefox-source-docs.mozilla.org/remote/Security.html)。需要 **Node.js ≥ 20.18.0**。已在 Firefox 153.0.3 验证。
+Firefox 需要先开放本机 BiDi 端口。当前实例没有启用时，先退出，再用 `--remote-debugging-port` 启动。需要 **Node.js ≥ 20.18.0** 和 **Mearl ≥ 3.5.0**。参见 [Firefox Remote Agent 文档](https://firefox-source-docs.mozilla.org/remote/Security.html)。
 
 安装并接入：
 

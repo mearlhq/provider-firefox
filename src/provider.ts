@@ -26,7 +26,7 @@ export function createFirefoxProvider(updateBrowsers: (browsers: ProviderBrowser
     descriptor: { providerId, name, version: pkg.version, protocolVersion },
     browserType,
     listBrowsers,
-    async launch({ port }, { deadline }) {
+    async attach({ port }, { deadline }) {
       if (stopping) throw new Error('Firefox Provider is stopping');
       if (typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65535)
         throw new Error('providerOptions.port must be an integer from 1 to 65535');

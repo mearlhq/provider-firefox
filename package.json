@@ -1,6 +1,6 @@
 {
   "name": "@mearl/provider-firefox",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Attach Mearl to a running Firefox with WebDriver BiDi",
   "type": "module",
   "license": "Apache-2.0",
@@ -16,7 +16,11 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "files": ["dist", "README.md", "README.en.md"],
+  "files": [
+    "dist",
+    "README.md",
+    "README.en.md"
+  ],
   "engines": {
     "node": ">=20.18.0"
   },
@@ -28,9 +32,9 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@mearl/browser-core": "3.1.0",
-    "@mearl/plugin-tracking": "3.1.0",
-    "@mearl/provider": "3.1.0",
+    "@mearl/browser-core": "3.5.0",
+    "@mearl/plugin-tracking": "3.5.0",
+    "@mearl/provider": "3.5.0",
     "tough-cookie": "^6.0.0",
     "ws": "^8.22.0"
   },
@@ -48,11 +52,17 @@
       "entry": "./dist/runtime.js",
       "browserType": {
         "name": "Firefox",
-        "openOperation": "attach",
-        "help": ["Start Firefox with --remote-debugging-port and pass that port in providerOptions.port."],
+        "openOperations": [
+          "attach"
+        ],
+        "help": [
+          "Start Firefox with --remote-debugging-port and pass that port in providerOptions.port."
+        ],
         "inputSchema": {
           "type": "object",
-          "required": ["port"],
+          "required": [
+            "port"
+          ],
           "additionalProperties": false,
           "properties": {
             "port": {

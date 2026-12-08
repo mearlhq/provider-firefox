@@ -77,9 +77,9 @@ describe('Firefox Provider', () => {
   });
 
   it('attaches once, refuses browser close, and ends only its BiDi session on detach', async () => {
-    const browser = await runtime.launch({ port });
+    const browser = await runtime.attach({ port });
     expect(browser).toMatchObject({ ownership: 'attached', operations: ['detach'] });
-    expect(await runtime.launch({ port })).toEqual(browser);
+    expect(await runtime.attach({ port })).toEqual(browser);
     expect(await runtime.listBrowsers()).toEqual([browser]);
     expect(snapshots).toEqual([[browser]]);
     await expect(runtime.close({ browserId: browser.browserId })).rejects.toThrow('does not support close');
@@ -92,8 +92,8 @@ describe('Firefox Provider', () => {
   it('leaves another BiDi client in control when Firefox rejects the attach', async () => {
     const other = createFirefoxProvider(() => {});
     try {
-      await createProviderRuntime(other.definition).launch({ port });
-      await expect(runtime.launch({ port })).rejects.toThrow('already has a BiDi session');
+      await createProviderRuntime(other.definition).attach({ port });
+      await expect(runtime.attach({ port })).rejects.toThrow('already has a BiDi session');
       expect(await runtime.listBrowsers()).toEqual([]);
       expect(snapshots).toEqual([]);
       expect(calls).toEqual(['session.new', 'session.subscribe', 'network.addDataCollector', 'session.new']);
@@ -104,14 +104,14 @@ describe('Firefox Provider', () => {
   });
 
   it('removes a disconnected Firefox from the published list', async () => {
-    const browser = await runtime.launch({ port });
+    const browser = await runtime.attach({ port });
     active?.terminate();
     await vi.waitFor(() => expect(snapshots).toEqual([[browser], []]));
     expect(await runtime.listBrowsers()).toEqual([]);
   });
 
   it('keeps a stable ID for a tab when Firefox declines to close its last tab', async () => {
-    const { browserId } = await runtime.launch({ port });
+    const { browserId } = await runtime.attach({ port });
     const list = () => runtime.invokeAction({ browserId, action: 'tab_list', data: {} });
     const first = (await list()) as { tabs: { tabId: number }[] };
     const { tabId } = first.tabs[0];

@@ -8,7 +8,7 @@ Page actions use the same payloads as Chrome CDP. Use `get_capabilities` for the
 
 ## Get started
 
-Firefox must already be listening on a local BiDi port. If the running instance was started without one, quit it and start it with `--remote-debugging-port`. See the [Firefox Remote Agent documentation](https://firefox-source-docs.mozilla.org/remote/Security.html). Requires **Node.js ≥ 20.18.0**. Tested with Firefox 153.0.3.
+Firefox must already be listening on a local BiDi port. If the running instance was started without one, quit it and start it with `--remote-debugging-port`. Requires **Node.js ≥ 20.18.0** and **Mearl ≥ 3.5.0**. See the [Firefox Remote Agent documentation](https://firefox-source-docs.mozilla.org/remote/Security.html).
 
 Install the Provider and attach:
 

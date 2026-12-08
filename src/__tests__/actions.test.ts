@@ -75,7 +75,7 @@ describe('Firefox actions', () => {
   }
 
   async function attach(): Promise<ProviderBrowser> {
-    return runtime.launch({ port });
+    return runtime.attach({ port });
   }
 
   async function tabId(): Promise<number> {
