@@ -64,11 +64,14 @@ jobs:
     if: github.repository == 'mearlhq/provider-firefox' && github.ref == 'refs/heads/main' && inputs.publish
     needs: package
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       id-token: write
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
@@ -81,9 +84,4 @@ jobs:
       - name: Publish the verified archive
         env:
           RELEASE_VERSION: ${{ inputs.version }}
-        run: |
-          tag=latest
-          if [[ "$RELEASE_VERSION" == *-beta.* ]]; then
-            tag=beta
-          fi
-          npm publish "./release/mearl-provider-firefox-$RELEASE_VERSION.tgz" --access public --tag "$tag"
+        run: node scripts/publish-package.mjs "release/mearl-provider-firefox-$RELEASE_VERSION.tgz" "$RELEASE_VERSION"
