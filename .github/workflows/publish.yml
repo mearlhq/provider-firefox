@@ -8,12 +8,18 @@ on:
     inputs:
       version:
         description: Version in package.json, without the v prefix
-        required: true
         type: string
+        required: true
       publish:
-        description: Publish the verified archive to npm
-        default: false
+        description: Publish the verified archive to npm and GitHub
         type: boolean
+        default: false
+      notes_zh:
+        description: Simplified Chinese release notes (Markdown)
+        type: string
+      notes_en:
+        description: English release notes (Markdown)
+        type: string
 
 permissions:
   contents: read
@@ -23,65 +29,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  package:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - name: Check the release version
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
-        run: |
-          if [[ ! "$RELEASE_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta\.(0|[1-9][0-9]*))?$ ]]; then
-            echo 'Specify a stable or beta version.'
-            exit 1
-          fi
-          test "$RELEASE_VERSION" = "$(node -p 'require("./package.json").version')"
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: pnpm typecheck && pnpm test && pnpm build
-      - name: Pack and verify the archive
-        run: |
-          version=$(node -p 'require("./package.json").version')
-          pnpm pack --pack-destination "$RUNNER_TEMP/release"
-          archive="$RUNNER_TEMP/release/mearl-provider-firefox-$version.tgz"
-          tar -tf "$archive" package/LICENSE package/dist/runtime.js
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: github.event_name == 'workflow_dispatch'
-        with:
-          name: firefox-provider-npm
-          path: ${{ runner.temp }}/release/
-          if-no-files-found: error
+  verify:
+    uses: mearlhq/.github/.github/workflows/provider-package.yml@b6b3da14ebbf5baf1b5197e80b9166bbadd6a476
+    with:
+      profile: standard
+      version: ${{ inputs.version || '' }}
 
   publish:
-    if: github.repository == 'mearlhq/provider-firefox' && github.ref == 'refs/heads/main' && inputs.publish
-    needs: package
+    if: github.repository == 'mearlhq/provider-firefox' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: mearlhq/.github/.github/actions/publish-provider@b6b3da14ebbf5baf1b5197e80b9166bbadd6a476
         with:
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24'
-          registry-url: https://registry.npmjs.org
-          package-manager-cache: false
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: firefox-provider-npm
-          path: release/
-      - name: Publish the verified archive
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
-        run: node scripts/publish-package.mjs "release/mearl-provider-firefox-$RELEASE_VERSION.tgz" "$RELEASE_VERSION"
+          archive: ${{ needs.verify.outputs.archive }}
+          version: ${{ inputs.version }}
+          notes_zh: ${{ inputs.notes_zh }}
+          notes_en: ${{ inputs.notes_en }}
