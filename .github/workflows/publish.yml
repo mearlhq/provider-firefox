@@ -86,4 +86,4 @@ jobs:
           if [[ "$RELEASE_VERSION" == *-beta.* ]]; then
             tag=beta
           fi
-          npm publish "release/mearl-provider-firefox-$RELEASE_VERSION.tgz" --access public --tag "$tag"
+          npm publish "./release/mearl-provider-firefox-$RELEASE_VERSION.tgz" --access public --tag "$tag"
