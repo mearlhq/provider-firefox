@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '30 20 * * *'
   workflow_dispatch:
     inputs:
       version:
@@ -35,9 +37,33 @@ jobs:
       profile: standard
       version: ${{ inputs.version || '' }}
 
+  firefox-bidi:
+    name: Real headless Firefox BiDi verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm build
+      - name: Install Firefox (Mozilla APT package)
+        run: |
+          sudo install -d -m 0755 /etc/apt/keyrings
+          curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg | sudo tee /etc/apt/keyrings/packages.mozilla.org.asc > /dev/null
+          echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" | sudo tee /etc/apt/sources.list.d/mozilla.list > /dev/null
+          printf 'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' | sudo tee /etc/apt/preferences.d/mozilla > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y firefox
+      - name: Verify real headless Firefox BiDi attachment & interaction
+        run: pnpm verify:firefox
+
   publish:
     if: github.repository == 'mearlhq/provider-firefox' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
-    needs: verify
+    needs: [verify, firefox-bidi]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
